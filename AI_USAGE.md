@@ -14,3 +14,20 @@ This document records the use of generative AI tools during the development, tes
 | C01 | Deemah Alzuabi (M4) | ChatGPT | Assistance with React components, purchase and donation request forms, seller request management, request acceptance and rejection, input validation, request status updates, inventory quantity handling, access control, routing, debugging, testing, and integration with other modules. | `src/pages/m4-requests/RequestForm.jsx`, `src/pages/m4-requests/SellerRequests.jsx`, `src/pages/m4-requests/SellerRequestDetails.jsx`, `src/data/mockRequests.js`, `src/context/AppContext.jsx`, `src/utils/rules.js`, `src/App.jsx` |
 | A01 | Deemah Alzuabi (M4) | Claude | Creation of a Figma design reference and UI guidelines to help the team maintain a consistent design across the project. | Project-wide UI/UX design reference and guidelines |
 | C05 | Deemah Alrashed (M5) | ChatGPT | Assistance with React components, admin login and dashboard, user management, account suspension and reactivation, category management, form validation, creating mock categories, routing, debugging, and testing. | `src/pages/m5-admin/AdminLogin.jsx`, `src/pages/m5-admin/AdminDashboard.jsx`, `src/pages/m5-admin/UserManagement.jsx`, `src/pages/m5-admin/UserDetails.jsx`, `src/pages/m5-admin/CategoryManagement.jsx`, `src/data/mockCategories.js` |
+
+## Phase 5 – Back-End
+
+Most of the Phase 5 back-end code (Express server, MongoDB models, API routes, tests) and the front-end API connection were generated with **Claude (Anthropic, Claude Opus 5.5)** in one shared conversation started by Sarah Alsuwaybi, then split so each member commits and reviews her own part. The full conversation is in the Phase 5 AI Evidence ZIP. Database connection strings and other secrets were never shared with the AI tool.
+
+### Sarah Alsuwaybi (M1)
+- **AI tool / model:** Claude (Anthropic, Claude Opus 5.5)
+- **Purpose:** Generating the server setup (Express app, MongoDB connection, error handling, login check, roles, validation), the User model, auth / profile / My Requests APIs, API tests, the front-end API connection (`src/api/client.js`, `AppContext.jsx`), README back-end documentation; testing.
+- **Files affected:** `server/package.json`, `server/.env.example`, `server/src/app.js`, `server/src/server.js`, `server/src/config/*`, `server/src/middleware/*`, `server/src/utils/*`, `server/src/models/User.js`, `server/src/models/toJSON.js`, `server/src/controllers/authController.js`, `server/src/controllers/userController.js`, `server/src/routes/index.js`, `server/src/routes/auth.routes.js`, `server/src/routes/users.routes.js`, `server/src/routes/myRequests.routes.js`, `server/tests/helpers.js`, `server/tests/auth.test.js`, `server/tests/myRequests.test.js`, `src/api/client.js`, `src/context/AppContext.jsx`, `src/pages/m1-auth/*`, `src/components/Layout.jsx`, `src/App.jsx`, `src/styles/global.css`, `vite.config.js`, `package.json`, `README.md`
+
+<!-- AI-P5-M2 -->
+
+<!-- AI-P5-M3 -->
+
+<!-- AI-P5-M4 -->
+
+<!-- AI-P5-M5 -->

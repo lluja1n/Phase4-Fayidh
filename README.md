@@ -1,158 +1,279 @@
 # Fayidh
 
-**SWE 363 — Web Engineering Term Project**
+**SWE 363 — Web Engineering Term Project (Team 5)**
 
-Fayidh is a web-based marketplace that helps organizations sell or donate surplus materials and equipment. Organizations can publish listings for items they no longer need, while eligible users can browse available materials and submit purchase or donation requests. The project aims to encourage reuse, reduce unnecessary waste, and make surplus resources easier to exchange.
+Fayidh is a web-based marketplace that helps organizations sell or donate surplus materials and equipment. Organizations publish listings for items they no longer need, while eligible users browse available materials and submit purchase or donation requests. The project encourages reuse and reduces unnecessary waste.
 
 ## Features
 
 The application is organized into five modules:
 
-- **M1 — Authentication and Profiles:** Account registration, login, verification, profile management, and My Requests.
-- **M2 — Browse Listings:** Home page, browsing available listings, and viewing listing details.
-- **M3 — Seller Listings:** Create, view, edit, and remove seller listings; choose sale or donation; enter item details; upload and preview images; validate listing forms.
-- **M4 — Requests:** Purchase and donation request forms, seller incoming requests, and request details.
-- **M5 — Administration:** Admin login, dashboard, user management, category management, and listing moderation.
+- **M1 — Authentication and Profiles:** Registration (organization / university student), email activation, student verification, login with lockout, profiles, password change, and My Requests.
+- **M2 — Browse Listings:** Home page, browsing with search and filters, listing details, and admin listing moderation.
+- **M3 — Seller Listings:** Create, view, edit, and remove listings; sale or donation; item details; up to 5 images; validation.
+- **M4 — Requests:** Purchase and donation requests, seller incoming requests, accept (stock is reduced) or reject with a reason.
+- **M5 — Administration:** Admin login, dashboard, user management (suspend / reactivate), and category management.
 
-Access to organization, student, and administrator pages is controlled by role-based routes. Some actions also check account status and listing ownership.
+Access is role-based (guest, student, organization, admin). The server checks the role **and** the account status on every protected request, so a suspended account is blocked immediately.
 
 ## Technology Stack
 
-- **Frontend:** React 19, React DOM 19, JavaScript (JSX), CSS
-- **Routing:** React Router 7
-- **Development and production build:** Vite 6
-- **Testing:** Vitest 3
-- **Linting:** ESLint 9, React Hooks and React Refresh ESLint plugins
-
-The exact dependency ranges are specified in `package.json`; installed versions are recorded in `package-lock.json`. No external database or server is required for this front-end demo.
+| Part | Technologies |
+| --- | --- |
+| Front end | React 19, React Router 7, Vite 6, CSS |
+| Back end | Node.js 18+, Express 4, Mongoose 8 |
+| Database | MongoDB (MongoDB Atlas in production) |
+| Security | bcryptjs (password hashing), JSON Web Tokens (login sessions), Helmet (HTTP headers), CORS |
+| Testing | Node.js test runner + mongodb-memory-server (API), Vitest (front-end rules) |
 
 ## Requirements
 
-- Node.js 18+ and npm compatible with Vite 6 (check your installed version with `node --version`)
-- A modern web browser
-- Git (for cloning the repository)
+- Node.js 18 or newer and npm (`node --version`)
+- A MongoDB database: a free **MongoDB Atlas** cluster (recommended) or a local MongoDB
+- Git
 
 ## Setup and Installation
 
-1. Clone the repository:
+1. Clone the repository and open it:
 
    ```bash
    git clone https://github.com/lluja1n/Phase4-Fayidh.git
-   ```
-
-2. Open the project directory:
-
-   ```bash
    cd Phase4-Fayidh
    ```
 
-3. Install dependencies from the lockfile:
+2. Install the front-end and back-end packages:
 
    ```bash
-   npm ci
+   npm install
+   npm install --prefix server
    ```
 
-4. Start the development server:
+3. Create the server settings file. Copy `server/.env.example` to `server/.env` and fill in your own values (see [Environment Variables](#environment-variables)).
+
+4. Load the demo data and create the admin account (this deletes existing Fayidh data first):
 
    ```bash
+   npm run seed --prefix server
+   ```
+
+5. Start the back end (port 5000) and, in a second terminal, the front end (port 5173):
+
+   ```bash
+   npm run server
    npm run dev
    ```
 
-5. Open the local address displayed in the terminal (typically `http://localhost:5173/`).
+6. Open `http://localhost:5173/`. Vite forwards every `/api` call to the Express server.
 
-**Windows PowerShell note:** If PowerShell blocks the `npm` script, use `npm.cmd ci` and `npm.cmd run dev` instead.
+**Windows PowerShell note:** if PowerShell blocks `npm`, use `npm.cmd` (for example `npm.cmd run dev`).
 
-## Usage Examples
+## Environment Variables
 
-### Browse materials
+All variables live in `server/.env` (never commit this file; `.gitignore` already excludes it). `server/.env.example` lists them with placeholder values only.
 
-1. Open the home page (`/`).
-2. Go to Browse Listings (`/browse`).
-3. Select a listing to view its details (`/listings/:id`).
+| Variable | Required | Description | Example |
+| --- | --- | --- | --- |
+| `MONGODB_URI` | Yes | MongoDB connection string (Atlas → Connect → Drivers) | `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/fayidh` |
+| `JWT_SECRET` | Yes | Long random text used to sign login tokens | `a-long-random-string` |
+| `JWT_EXPIRES_IN` | No | How long a login lasts (default `7d`) | `7d` |
+| `ADMIN_EMAIL` | For seeding | Email of the admin account created by the seed script | `admin@fayidh.com` |
+| `ADMIN_PASSWORD` | For seeding | Password of that admin account | (choose your own) |
+| `PORT` | No | API port (default `5000`) | `5000` |
+| `CLIENT_ORIGIN` | No | Front-end address(es) allowed by CORS, comma-separated | `http://localhost:5173` |
+| `NODE_ENV` | No | `production` on the hosting platform (the server then also serves the React build) | `production` |
 
-### Create and manage seller listings
+There is **no admin sign-up**: the only admin account is created by the seed script from `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
 
-1. Sign in with an active organization account (`/login`).
-2. Open My Listings (`/seller/listings`).
-3. Select Create Listing (`/seller/listings/new`).
-4. Choose **For Sale** or **For Donation**, enter the material details, and optionally upload images.
-5. Publish the listing. Return to My Listings to view, edit, or remove it.
+## Demo Accounts (after seeding)
 
+All demo users have the password `Fayidh123`.
 
-### Submit or manage requests
+| Role | Email | Notes |
+| --- | --- | --- |
+| Admin | value of `ADMIN_EMAIL` | Log in at `/admin/login` only |
+| Organization — Business | `sara@alnoor.com` | Sells and buys; cannot request donations |
+| Organization — Educational | `khalid@dtc.edu.sa` | Sells, buys, and requests donations |
+| Organization — Business | `mona@greenbuild.com` | Has pending requests on its listings |
+| Organization — Suspended | `omar@fakesupplies.com` | Login is blocked |
+| Student — Verified | `442001234@iau.edu.sa` | Use "Log in with University Email" |
+| Student — Not verified | `s202312345@kfupm.edu.sa` | Must verify before sending requests |
 
-Eligible users can open a listing and use its purchase or donation request flow. Sellers can review incoming requests under `/seller/requests`.
-
-### Administration
-
-Administrators use `/admin/login` and the role-restricted admin pages to manage users, categories, and listings.
-
-> Available actions depend on account role and status. The routes above describe the application's route inventory; end-to-end behavior should be verified after final integration.
+There is no email service yet: activation and verification links are returned by the API as `demoEmail` and shown in the **Demo inbox** box on the Check Email and Verify Student pages.
 
 ## Available Commands
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Start the Vite development server |
-| `npm run build` | Generate a production build in `dist/` |
-| `npm run preview` | Preview the production build locally |
-| `npm run test` | Run Vitest tests |
-| `npm run lint` | Run ESLint |
+| Command | Where | Purpose |
+| --- | --- | --- |
+| `npm run dev` | root | Start the Vite development server (front end) |
+| `npm run server` | root | Start the Express API with auto-restart |
+| `npm run build` | root | Build the front end into `dist/` |
+| `npm start` | root | Start the API in production (also serves `dist/`) |
+| `npm run test` / `npm run lint` | root | Front-end unit tests / lint |
+| `npm test --prefix server` | root | API tests (in-memory MongoDB, no Atlas needed) |
+| `npm run seed --prefix server` | root | Load the demo data and the admin account |
 
 ## Project Structure
 
 ```text
 Phase4-Fayidh/
-├── docs/                  # Project documentation
-├── public/                # Static assets
-├── src/
-│   ├── assets/            # Application assets
-│   ├── components/        # Shared UI and layout components
-│   ├── context/           # Shared application context and state
-│   ├── data/              # Demo data and helper functions
-│   ├── pages/
-│   │   ├── m1-auth/       # Authentication and profiles
-│   │   ├── m2-browse/     # Browse and listing details
-│   │   ├── m3-listings/   # Seller listing management
-│   │   ├── m4-requests/   # Purchase and donation requests
-│   │   └── m5-admin/      # Administration
-│   ├── styles/            # Shared styles
-│   ├── utils/             # Shared utilities
-│   ├── App.jsx            # Application routes
-│   └── main.jsx           # React entry point
-├── package.json
-└── vite.config.js
+├── public/                    # Static images
+├── src/                       # React front end
+│   ├── api/client.js          # Calls the API (adds the login token)
+│   ├── components/            # Shared UI and layout
+│   ├── context/AppContext.jsx # Shared state loaded from the API
+│   ├── pages/m1-auth … m5-admin
+│   ├── styles/ · utils/ · App.jsx · main.jsx
+├── server/                    # Express + MongoDB back end
+│   ├── src/
+│   │   ├── config/            # Environment variables and database connection
+│   │   ├── models/            # Mongoose schemas: User, Listing, Request, Category
+│   │   ├── middleware/        # Login check, roles, validation, error handling
+│   │   ├── controllers/       # Logic for each module
+│   │   ├── routes/            # One *.routes.js file per area (loaded automatically)
+│   │   ├── utils/             # Validators, business rules, tokens
+│   │   ├── seed/              # Demo data + seed script
+│   │   ├── app.js             # Express app
+│   │   └── server.js          # Entry point
+│   ├── tests/                 # API tests (one file per member)
+│   └── .env.example
+├── package.json · vite.config.js
 ```
 
-## Data and Configuration
+## API Documentation
 
-The provided application context uses mock data and browser `localStorage` to maintain demo application state. This is a front-end demonstration approach, not a production backend or secure persistent database. Browser storage can be cleared, and large uploaded images may exceed storage limits.
+Base URL: `/api` (for example `http://localhost:5000/api` in development).
 
-The inspected project snapshot contains no `.env` or `.env.example` file, and no API keys or environment variables are documented as required for the current front-end demo. If external services are added later, document their variable names in `.env.example` with placeholders only; never commit actual secrets.
+- Requests and responses use JSON (`Content-Type: application/json`).
+- Protected routes need the header `Authorization: Bearer <token>` (the token comes from `POST /api/auth/login`).
+- Errors always look like `{ "error": "message", "code": "optional-code", "fields": { "field": "message" } }`.
 
-The included demo users are for local testing only. Do not reuse demo credentials for real accounts or treat browser storage as secure authentication.
+| Status | Meaning |
+| --- | --- |
+| 200 / 201 | Success / created |
+| 400 | Validation failed (`fields` lists each problem) |
+| 401 | Not logged in, or wrong email / password |
+| 403 | Logged in but not allowed (wrong role, suspended, not your listing …) |
+| 404 | Not found |
+| 409 | Conflict (duplicate email or category, request no longer pending, category in use …) |
+| 410 | Link expired, or listing no longer available |
+| 413 | Request too large (images) |
+| 423 | Login locked for 15 minutes after too many wrong passwords |
+
+### Overview
+
+| Method | Route | Access | Module |
+| --- | --- | --- | --- |
+| POST | `/api/auth/register/organization` | Public | M1 |
+| POST | `/api/auth/register/student` | Public | M1 |
+| POST | `/api/auth/activate/:token` | Public | M1 |
+| POST | `/api/auth/activation/resend` | Public | M1 |
+| POST | `/api/auth/login` | Public | M1 |
+| GET | `/api/auth/me` | Logged in | M1 |
+| POST | `/api/auth/verify-student` | Student | M1 |
+| POST | `/api/auth/verification/resend` | Student | M1 |
+| POST | `/api/auth/forgot-password` | Public | M1 |
+| PUT | `/api/users/me` | Logged in | M1 |
+| PUT | `/api/users/me/password` | Logged in | M1 |
+| GET | `/api/users/me/requests` | Organization, Student | M1 |
+| PATCH | `/api/users/me/requests/:id/cancel` | Organization, Student | M1 |
+| GET | `/api/listings` | Public | M2 |
+| GET | `/api/listings/:id` | Public | M2 |
+| GET | `/api/admin/listings` | Admin | M2 |
+| GET | `/api/admin/listings/:id` | Admin | M2 |
+| PATCH | `/api/admin/listings/:id/remove` | Admin | M2 |
+| GET | `/api/seller/listings` | Organization | M3 |
+| GET | `/api/seller/listings/:id` | Organization (owner) | M3 |
+| POST | `/api/seller/listings` | Organization | M3 |
+| PUT | `/api/seller/listings/:id` | Organization (owner) | M3 |
+| DELETE | `/api/seller/listings/:id` | Organization (owner) | M3 |
+| POST | `/api/requests` | Organization, Student | M4 |
+| GET | `/api/seller/requests` | Organization | M4 |
+| GET | `/api/seller/requests/:id` | Organization (listing owner) | M4 |
+| PATCH | `/api/seller/requests/:id/accept` | Organization (listing owner) | M4 |
+| PATCH | `/api/seller/requests/:id/reject` | Organization (listing owner) | M4 |
+| GET | `/api/categories` | Public | M5 |
+| POST | `/api/categories` | Admin | M5 |
+| PUT | `/api/categories/:id` | Admin | M5 |
+| DELETE | `/api/categories/:id` | Admin | M5 |
+| GET | `/api/admin/stats` | Admin | M5 |
+| GET | `/api/admin/users` | Admin | M5 |
+| GET | `/api/admin/users/:id` | Admin | M5 |
+| PATCH | `/api/admin/users/:id/status` | Admin | M5 |
+| GET | `/api/admin/requests` | Admin | M5 |
+| GET | `/api/health` | Public | — |
+
+### M1 — Authentication, Profiles and My Requests
+
+**POST `/api/auth/register/organization`** — creates a *pending* organization account (FR 3.1.1).
+
+```json
+// request
+{ "name": "Eastern Labs", "orgType": "educational", "contactName": "Huda Saleh", "city": "Khobar",
+  "email": "huda@easternlabs.com", "phone": "0551112222", "password": "Secure123" }
+// 201 response
+{ "user": { "id": "665f…", "role": "organization", "status": "pending", "email": "huda@easternlabs.com", … },
+  "message": "Account created. Check your email to activate it.",
+  "demoEmail": { "kind": "activation", "token": "9c1e…" } }
+// 409 response (email already used)
+{ "error": "This email is already registered.", "fields": { "email": "This email is already registered." } }
+```
+
+**POST `/api/auth/register/student`** — university email only (`.edu` / `.edu.sa`); returns a login token and a verification link (FR 3.1.3).
+
+**POST `/api/auth/activate/:token`** — activates the account. `404` invalid link · `410` expired (24 hours).
+
+**POST `/api/auth/login`** (FR 3.1.2)
+
+```json
+// request — portal: "user" (default) or "admin"; mode: "organization" or "student" (optional)
+{ "email": "sara@alnoor.com", "password": "Fayidh123", "portal": "user", "mode": "organization" }
+// 200 response
+{ "user": { "id": "665f…", "role": "organization", "name": "Al Noor Factory", … }, "token": "eyJhbGciOi…" }
+// errors: 401 { "error": "Incorrect email or password.", "code": "wrong" }
+//         423 { "error": "Too many attempts. Try again in 15 minutes.", "code": "locked" }   (5 tries, 3 for admin)
+//         403 codes: "not-activated", "suspended", "use-admin", "not-admin", "is-student", "not-student"
+```
+
+**GET `/api/auth/me`** — the logged-in user. **POST `/api/auth/verify-student`** `{ "token": "…" }` — verifies the student (FR 3.1.4).
+**POST `/api/auth/forgot-password`** `{ "email": "…" }` — always the same answer, so it never reveals which emails exist.
+
+**PUT `/api/users/me`** — profile update (FR 3.1.5, 3.1.6). Email, role and account type cannot be changed (a student who changes the university email must verify it again).
+
+```json
+// request
+{ "phone": "0559990000", "description": "Steel parts manufacturer." }
+// 200 response
+{ "user": { … }, "message": "Profile updated successfully." }
+```
+
+**PUT `/api/users/me/password`** `{ "currentPassword": "Fayidh123", "newPassword": "NewPass123" }`
+
+**GET `/api/users/me/requests?status=pending`** — My Requests, each with the listing and seller; `contact` is filled only after acceptance (FR 3.3.6).
+**PATCH `/api/users/me/requests/:id/cancel`** — only *pending* requests (`409` otherwise).
+
+<!-- M2-API -->
+
+<!-- M3-API -->
+
+<!-- M4-API -->
+
+<!-- M5-API -->
+
+## Testing
+
+- **API tests:** `npm test --prefix server` — 28 tests in `server/tests/` (one file per member) cover validation, permissions, error codes and the main flows. They start an in-memory MongoDB, so no Atlas account is needed.
+- **Manual / Postman:** import the routes above; log in first and paste the token into the `Authorization` header.
+- **Front end:** `npm run test`, `npm run lint`, `npm run build`.
 
 ## Team Members
 
-| Member | Role |
-| --- | --- |
-| Sarah Al Suwaybi | M1 — Authentication and Profiles |
-| Lujain Albelaihed | M2 — Browse Listings |
-| Nora Alqahtani | M3 — Seller Listings; Documentation |
-| Deemah Alzuabi | M4 — Requests |
-| Deemah Alrashed | M5 — Administration |
-
-## Testing and Build
-
-Run the following commands before submission:
-
-```bash
-npm run lint
-npm run test
-npm run build
-```
-
-A successful build confirms that the app compiles; it does not replace functional testing. Test the complete user flows, including login, seller listing management, browsing, requests, admin access, validation, and navigation.
+| Member | Role | Back-end part |
+| --- | --- | --- |
+| Sarah Al Suwaybi | M1 — Authentication and Profiles; integration | Server setup, auth, profiles, My Requests, front-end API connection |
+| Lujain Albelaihed | M2 — Browse Listings | Browse, search, filters, listing details, admin listing moderation |
+| Nora Alqahtani | M3 — Seller Listings; Documentation | Seller listing CRUD, images, validation |
+| Deemah Alzuabi | M4 — Requests | Purchase / donation requests, accept / reject, stock |
+| Deemah Alrashed | M5 — Administration | Admin dashboard, users, categories, seed data |
 
 ## Repository
 
