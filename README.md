@@ -255,7 +255,35 @@ Base URL: `/api` (for example `http://localhost:5000/api` in development).
 
 <!-- M3-API -->
 
-<!-- M4-API -->
+### M4 — Requests
+
+**POST `/api/requests`** — organization or student (FR 3.3.4, 3.3.5).
+
+```json
+// request — type is taken from the listing ("sale" → purchase, "donation" → donation)
+{ "listingId": "665f…", "quantity": 2, "purpose": "For my graduation project in civil engineering." }
+// 201 response
+{ "request": { "id": "6661…", "type": "donation", "status": "pending", "quantity": 2, … },
+  "message": "Your request has been submitted successfully." }
+// 403 response (business organization asking for a donation)
+{ "error": "Donation requests are available only to educational institutions and verified university students.",
+  "code": "not-educational" }
+```
+
+Rules: quantity must be a whole number not above the stock; `purpose` is required for donations (10–500 characters); students must be verified; nobody can request their own listing; admins cannot send requests.
+
+**GET `/api/seller/requests`** — requests for my listings, with the listing and the buyer (FR 3.2.7). **GET `/api/seller/requests/:id`** — one request.
+**PATCH `/api/seller/requests/:id/accept`** — only *pending*; reduces the stock (the listing becomes `unavailable` at 0) and shares contact details (FR 3.2.8).
+
+```json
+// 200 response
+{ "request": { "status": "accepted", "contact": { "email": "khalid@dtc.edu.sa", "phone": "0559871111" }, … },
+  "message": "Request accepted successfully." }
+// 409 response
+{ "error": "This request is no longer pending." }
+```
+
+**PATCH `/api/seller/requests/:id/reject`** `{ "reason": "Reserved for another buyer." }` — the reason is optional (max 500 characters).
 
 <!-- M5-API -->
 
