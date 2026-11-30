@@ -26,7 +26,10 @@ Most of the Phase 5 back-end code (Express server, MongoDB models, API routes, t
 
 <!-- AI-P5-M2 -->
 
-<!-- AI-P5-M3 -->
+### Nora Alqahtani (M3)
+- **AI tool / model:** Claude (Anthropic, Claude Opus 5.5), from the team's shared conversation
+- **Purpose:** Generating the Listing model, the seller listing API (create, view, edit, remove, image and field validation), its tests and README section, and connecting the seller listing pages to the API; I reviewed and tested my part.
+- **Files affected:** `server/src/models/Listing.js`, `server/src/controllers/sellerListingController.js`, `server/src/routes/sellerListings.routes.js`, `server/tests/sellerListings.test.js`, `src/pages/m3-listings/CreateListing.jsx`, `src/pages/m3-listings/EditListing.jsx`, `src/pages/m3-listings/MyListings.jsx`, `README.md` (M3 API section)
 
 ### Deemah Alzuabi (M4)
 - **AI tool / model:** Claude (Anthropic, Claude Opus 5.5), from the team's shared conversation

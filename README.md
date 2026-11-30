@@ -253,7 +253,29 @@ Base URL: `/api` (for example `http://localhost:5000/api` in development).
 
 <!-- M2-API -->
 
-<!-- M3-API -->
+### M3 — Seller Listings
+
+All routes need an **organization** token; sellers can only change their own listings (`403` otherwise).
+
+**POST `/api/seller/listings`** (FR 3.2.1 – 3.2.4)
+
+```json
+// request — images are data URLs (JPG, PNG or WEBP, max 2 MB each, up to 5)
+{ "name": "Projector", "categoryId": "665e…", "type": "sale", "price": 150, "quantity": 3,
+  "condition": "Like new", "location": "Dammam", "description": "Epson projector, 3000 lumens.",
+  "images": ["data:image/png;base64,iVBORw0…"] }
+// 201 response
+{ "listing": { "id": "6660…", "status": "available", … }, "message": "Listing created successfully." }
+// 400 response
+{ "error": "Please correct the highlighted fields.",
+  "fields": { "price": "Please enter a valid price.", "images": "You can upload up to 5 images." } }
+```
+
+Rules: `price` is required only for `sale` (donations are saved with `price: null`); `quantity` must be a positive whole number; `condition` is one of `New`, `Like new`, `Used – good`, `Used – fair`; the category must exist.
+
+**GET `/api/seller/listings`** — My Listings (FR 3.2.5). **GET `/api/seller/listings/:id`** — one of my listings.
+**PUT `/api/seller/listings/:id`** — edit with the same body and rules (FR 3.2.6).
+**DELETE `/api/seller/listings/:id`** — removes the listing (kept as `removed` so old requests still make sense) → `{ "message": "Listing removed successfully." }`.
 
 ### M4 — Requests
 
