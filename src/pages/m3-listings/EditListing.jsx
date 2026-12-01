@@ -3,6 +3,9 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useApp } from "../../context/AppContext.jsx";
 import ListingForm from "./ListingForm.jsx";
 
+// Shows the server's message (for example a field that failed validation on the server).
+const serverMessage = (result) => Object.values(result.fields || {})[0] || result.error;
+
 export default function EditListing() {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -20,12 +23,16 @@ export default function EditListing() {
     );
 
 
-    function handleEdit(data) {
+    async function handleEdit(data) {
         if (!listing) {
             return;
         }
 
-        updateListing(id, data);
+        const result = await updateListing(id, data);
+        if (!result.ok) {
+            toast(serverMessage(result), "error");
+            return;
+        }
         toast("Listing updated successfully.");
         navigate("/seller/listings");
     }
