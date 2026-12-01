@@ -23,8 +23,8 @@ export default function MyRequests() {
   const shown = filter === 'all' ? mine : mine.filter((r) => r.status === filter);
   const selected = mine.find((r) => r.id === selectedId);
 
-  const doCancel = () => {
-    const result = cancelRequest(confirmId);
+  const doCancel = async () => {
+    const result = await cancelRequest(confirmId);
     toast(result.ok ? 'Request cancelled successfully.' : result.error, result.ok ? 'success' : 'error');
     setConfirmId(null);
   };
