@@ -326,7 +326,27 @@ Rules: quantity must be a whole number not above the stock; `purpose` is require
 
 **PATCH `/api/seller/requests/:id/reject`** `{ "reason": "Reserved for another buyer." }` — the reason is optional (max 500 characters).
 
-<!-- M5-API -->
+### M5 — Administration and Categories
+
+Admin routes need an **admin** token (from `POST /api/auth/login` with `"portal": "admin"`).
+
+**GET `/api/admin/stats`** → `{ "users": 6, "suspended": 1, "activeListings": 6, "removedListings": 1, "pendingRequests": 2 }`
+**GET `/api/admin/users`** — filters `q` (name or email), `role`, `status` (FR 3.4.1). **GET `/api/admin/users/:id`** — account details with counts (FR 3.4.2).
+
+**PATCH `/api/admin/users/:id/status`** — suspend or reactivate (FR 3.4.3, 3.4.4). A suspended user cannot log in, any open session stops working, and their listings are hidden from buyers.
+
+```json
+// request
+{ "status": "suspended" }
+// 200 response
+{ "user": { "id": "665d…", "status": "suspended", … }, "message": "Account suspended." }
+```
+
+**GET `/api/admin/requests`** — all requests (dashboard activity).
+
+**GET `/api/categories`** — public list. **POST / PUT `/api/categories[/:id]`** `{ "name": "Medical Supplies", "description": "…" }` — names must be unique in any letter case (`409`) (FR 3.4.8, 3.4.9).
+**DELETE `/api/categories/:id`** — `409 { "error": "This category is used by listings and cannot be deleted.", "code": "in-use" }` when listings use it.
+
 
 ## Testing
 
