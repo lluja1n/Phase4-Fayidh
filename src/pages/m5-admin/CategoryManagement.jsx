@@ -13,7 +13,7 @@ function CategoryModal({ category, onClose }) {
   const [description, setDescription] = useState(category?.description || '');
   const [error, setError] = useState('');
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
     const problem = validateCategoryName(name, categories, category?.id || null);
 
@@ -22,14 +22,14 @@ function CategoryModal({ category, onClose }) {
       return;
     }
 
-    if (isEdit) {
-      updateCategory(category.id, { name: name.trim(), description: description.trim() });
-      toast('Category updated successfully.');
-    } else {
-      addCategory(name, description);
-      toast('Category added successfully.');
+    const result = isEdit
+      ? await updateCategory(category.id, { name: name.trim(), description: description.trim() })
+      : await addCategory(name, description);
+    if (!result.ok) {
+      setError(result.fields?.name || result.error);
+      return;
     }
-
+    toast(isEdit ? 'Category updated successfully.' : 'Category added successfully.');
     onClose();
   };
 
@@ -82,9 +82,9 @@ export default function CategoryManagement() {
     setDeleting(cat);
   };
 
-  const confirmDelete = () => {
-    deleteCategory(deleting.id);
-    toast('Category deleted successfully.');
+  const confirmDelete = async () => {
+    const result = await deleteCategory(deleting.id);
+    toast(result.ok ? 'Category deleted successfully.' : result.error, result.ok ? 'success' : 'error');
     setDeleting(null);
   };
 
