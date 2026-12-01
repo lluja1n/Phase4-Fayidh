@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useApp } from '../../context/AppContext.jsx';
-import { formatDate, simulateRequest } from '../../data/mockHelpers.js';
+import { formatDate } from '../../data/mockHelpers.js';
 import { ADMIN_LINKS, SideLayout } from '../../components/Layout.jsx';
 import { Badge, EmptyState, ErrorState, LoadingState, PageHeader, SelectField, TextField } from '../../components/ui.jsx';
 
 export default function AdminListings() {
-  const { listings, getUser, getCategory } = useApp();
+  const { listings, getUser, getCategory, refresh } = useApp();
   const [params] = useSearchParams();
   const [state, setState] = useState('loading');
   const [q, setQ] = useState('');
@@ -16,11 +16,12 @@ export default function AdminListings() {
 
   const load = useCallback(() => {
     setState('loading');
+    // loads the latest listings from the server; ?simulateError=1 shows the error state once (for testing Retry)
     const fail = params.get('simulateError') === '1' && attempt === 0;
-    simulateRequest(true, { fail })
+    (fail ? Promise.reject(new Error('Simulated error')) : refresh())
       .then(() => setState('ready'))
       .catch(() => setState('error'));
-  }, [params, attempt]);
+  }, [params, attempt, refresh]);
 
   useEffect(() => {
     load();
