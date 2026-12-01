@@ -19,7 +19,7 @@ export default function MyListings() {
     }
 
 
-    function handleRemove(listingId) {
+    async function handleRemove(listingId) {
         const listing = myListings.find(
             (item) => item.id === listingId
         );
@@ -36,8 +36,8 @@ export default function MyListings() {
             return;
         }
 
-        removeListing(listingId);
-        toast("Listing removed successfully.");
+        const result = await removeListing(listingId);
+        toast(result.ok ? "Listing removed successfully." : result.error, result.ok ? "success" : "error");
     }
 
 

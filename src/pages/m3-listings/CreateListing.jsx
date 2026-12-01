@@ -2,11 +2,14 @@ import { useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext.jsx";
 import ListingForm from "./ListingForm.jsx";
 
+// Shows the server's message (for example a field that failed validation on the server).
+const serverMessage = (result) => Object.values(result.fields || {})[0] || result.error;
+
 export default function CreateListing() {
     const navigate = useNavigate();
     const { currentUser, createListing, toast } = useApp();
 
-    function handleCreate(data) {
+    async function handleCreate(data) {
         if (!currentUser ||
             currentUser.role !== "organization" ||
             currentUser.status !== "active") {
@@ -14,10 +17,11 @@ export default function CreateListing() {
             return;
         }
 
-        createListing({
-            ...data,
-            ownerId: currentUser.id
-        });
+        const result = await createListing(data);
+        if (!result.ok) {
+            toast(serverMessage(result), "error");
+            return;
+        }
 
         toast("Listing created successfully.");
         navigate("/seller/listings");
