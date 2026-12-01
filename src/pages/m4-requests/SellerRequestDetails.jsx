@@ -56,14 +56,14 @@ export default function SellerRequestDetails() {
         ? "Educational Institution"
         : "Business";
 
-  const handleAccept = () => {
+  const handleAccept = async () => {
     if (request.status !== "pending") {
       toast("This request is no longer pending.", "error");
       setShowAcceptModal(false);
       return;
     }
 
-    const result = acceptRequest(request.id);
+    const result = await acceptRequest(request.id);
 
     if (result.ok) {
       toast("Request accepted successfully.");
@@ -73,14 +73,14 @@ export default function SellerRequestDetails() {
     }
   };
 
-  const handleReject = () => {
+  const handleReject = async () => {
     if (request.status !== "pending") {
       toast("This request is no longer pending.", "error");
       setShowRejectModal(false);
       return;
     }
 
-    const result = rejectRequest(request.id, rejectReason);
+    const result = await rejectRequest(request.id, rejectReason);
 
     if (result.ok) {
       toast("Request rejected successfully.");
