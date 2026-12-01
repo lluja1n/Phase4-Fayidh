@@ -24,12 +24,12 @@ export default function AdminListingDetails() {
   const seller = getUser(listing.ownerId);
   const removed = listing.status === 'removed';
 
-  const onRemove = () => {
+  const onRemove = async () => {
     if (getListing(id)?.status === 'removed') {
       toast('This listing is no longer available.', 'error');
     } else {
-      removeListing(id);
-      toast('Listing removed successfully.');
+      const result = await removeListing(id);
+      toast(result.ok ? 'Listing removed successfully.' : result.error, result.ok ? 'success' : 'error');
     }
     setConfirming(false);
   };
