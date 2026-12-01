@@ -77,7 +77,7 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/check-email" element={<CheckEmail />} />
-        <Route path="/activate/:userId" element={<ActivateAccount />} />
+        <Route path="/activate/:token" element={<ActivateAccount />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/verify-student" element={guard(['student'], <VerifyStudent />)} />
         <Route path="/profile" element={guard(BUYERS, <Profile />)} />

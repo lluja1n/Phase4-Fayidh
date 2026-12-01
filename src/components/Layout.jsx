@@ -86,14 +86,11 @@ export function Navbar() {
 }
 
 export function Footer() {
-  const { resetDemo } = useApp();
   return (
     <footer className="footer">
       <div className="container row-between">
         <span>© 2026 Fayidh · SWE 363 – Team 5</span>
-        <button type="button" className="link-btn small" onClick={resetDemo}>
-          Reset demo data
-        </button>
+        <span className="small muted">Surplus materials marketplace</span>
       </div>
     </footer>
   );
