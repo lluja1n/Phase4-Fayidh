@@ -39,4 +39,8 @@ Most of the Phase 5 back-end code (Express server, MongoDB models, API routes, t
 - **Purpose:** Generating the Request model, the purchase / donation request API and the accept / reject API (stock update, eligibility rules), their tests and README section, and connecting the request pages to the API; I reviewed and tested my part.
 - **Files affected:** `server/src/models/Request.js`, `server/src/controllers/requestController.js`, `server/src/routes/requests.routes.js`, `server/src/routes/sellerRequests.routes.js`, `server/tests/requests.test.js`, `src/pages/m4-requests/RequestForm.jsx`, `src/pages/m4-requests/SellerRequestDetails.jsx`, `README.md` (M4 API section)
 
-<!-- AI-P5-M5 -->
+### Deemah Alrashed (M5)
+- **AI tool / model:** Claude (Anthropic, Claude Opus 5.5), from the team's shared conversation
+- **Purpose:** Generating the Category model, the category and admin APIs (dashboard numbers, users, suspend / reactivate), the seed data and seed script, their tests and README section, and connecting the admin pages to the API; I reviewed and tested my part.
+- **Files affected:** `server/src/models/Category.js`, `server/src/controllers/categoryController.js`, `server/src/controllers/adminController.js`, `server/src/routes/categories.routes.js`, `server/src/routes/admin.routes.js`, `server/src/seed/*`, `server/tests/admin.test.js`, `src/pages/m5-admin/AdminLogin.jsx`, `src/pages/m5-admin/UserDetails.jsx`, `src/pages/m5-admin/CategoryManagement.jsx`, `README.md` (M5 API section)
+
