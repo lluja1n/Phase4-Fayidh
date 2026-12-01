@@ -94,7 +94,7 @@ export default function RequestForm({ type }) {
     return !Object.values(validationErrors).some(Boolean);
   };
   // This function handles request submission after validating eligibility and form inputs
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     if (submitted) {
       return;
@@ -102,14 +102,20 @@ export default function RequestForm({ type }) {
     if (!handleValidate()) {
       return;
     }
-    const request = createRequest({
+    const result = await createRequest({
       listingId: listing.id,
       requesterId: currentUser.id,
       type,
       quantity: Number(form.quantity),
       purpose: isDonation ? form.purpose.trim() : "",
     });
-    setSubmitted(request);
+    if (!result.ok) {
+      // the server checks the rules again (for example, the stock changed meanwhile)
+      setErrors((prev) => ({ ...prev, ...(result.fields || {}) }));
+      toast(result.error, "error");
+      return;
+    }
+    setSubmitted(result.request);
     toast("Your request has been submitted successfully.");
   };
   if (!listing) {
