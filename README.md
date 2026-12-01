@@ -251,7 +251,26 @@ Base URL: `/api` (for example `http://localhost:5000/api` in development).
 **GET `/api/users/me/requests?status=pending`** — My Requests, each with the listing and seller; `contact` is filled only after acceptance (FR 3.3.6).
 **PATCH `/api/users/me/requests/:id/cancel`** — only *pending* requests (`409` otherwise).
 
-<!-- M2-API -->
+### M2 — Browse Listings and Listing Moderation
+
+**GET `/api/listings`** — available listings from active organizations only (FR 3.3.1, 3.3.2). Query filters: `q` (name or description), `categoryId`, `type` (`sale` / `donation`), `condition`, `location`.
+
+```text
+GET /api/listings?q=chairs&type=sale
+```
+
+```json
+[ { "id": "665f…", "name": "Office Chairs", "type": "sale", "price": 75, "quantity": 12, "condition": "Used – good",
+    "location": "Dammam", "categoryId": "665e…", "images": ["/images/chairs.jpeg"], "status": "available",
+    "owner": { "id": "665d…", "name": "Al Noor Factory", "orgType": "business", "status": "active" } } ]
+```
+
+**GET `/api/listings/:id`** — one listing (FR 3.3.3). `410 { "error": "This listing is no longer available." }` if it was removed, is out of stock, or the seller is suspended.
+
+**GET `/api/admin/listings`** — every listing, including removed ones (FR 3.4.5). Filters: `q` (item or seller name), `type`, `status`.
+**GET `/api/admin/listings/:id`** — details with the seller's contact (FR 3.4.6).
+**PATCH `/api/admin/listings/:id/remove`** — removes an inappropriate listing (FR 3.4.7) → `{ "listing": { …, "status": "removed" }, "message": "Listing removed successfully." }`; `409` if already removed.
+
 
 ### M3 — Seller Listings
 

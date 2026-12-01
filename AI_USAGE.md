@@ -24,7 +24,10 @@ Most of the Phase 5 back-end code (Express server, MongoDB models, API routes, t
 - **Purpose:** Generating the server setup (Express app, MongoDB connection, error handling, login check, roles, validation), the User model, auth / profile / My Requests APIs, API tests, the front-end API connection (`src/api/client.js`, `AppContext.jsx`), README back-end documentation; testing.
 - **Files affected:** `server/package.json`, `server/.env.example`, `server/src/app.js`, `server/src/server.js`, `server/src/config/*`, `server/src/middleware/*`, `server/src/utils/*`, `server/src/models/User.js`, `server/src/models/toJSON.js`, `server/src/controllers/authController.js`, `server/src/controllers/userController.js`, `server/src/routes/index.js`, `server/src/routes/auth.routes.js`, `server/src/routes/users.routes.js`, `server/src/routes/myRequests.routes.js`, `server/tests/helpers.js`, `server/tests/auth.test.js`, `server/tests/myRequests.test.js`, `src/api/client.js`, `src/context/AppContext.jsx`, `src/pages/m1-auth/*`, `src/components/Layout.jsx`, `src/App.jsx`, `src/styles/global.css`, `vite.config.js`, `package.json`, `README.md`
 
-<!-- AI-P5-M2 -->
+### Lujain Albelaihed (M2)
+- **AI tool / model:** Claude (Anthropic, Claude Opus 5.5), from the team's shared conversation
+- **Purpose:** Generating the browse / search / filter / listing-details API and the admin listing moderation API, their tests and README section, and connecting the admin listing pages to the API; I reviewed and tested my part.
+- **Files affected:** `server/src/controllers/listingController.js`, `server/src/routes/listings.routes.js`, `server/src/routes/adminListings.routes.js`, `server/tests/listings.test.js`, `src/pages/m2-browse/AdminListings.jsx`, `src/pages/m2-browse/AdminListingDetails.jsx`, `README.md` (M2 API section)
 
 ### Nora Alqahtani (M3)
 - **AI tool / model:** Claude (Anthropic, Claude Opus 5.5), from the team's shared conversation
