@@ -20,6 +20,7 @@ export default function SignUp() {
   const [student, setStudent] = useState(EMPTY_STUDENT);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const form = tab === 'student' ? student : org;
   const setForm = tab === 'student' ? setStudent : setOrg;
@@ -38,19 +39,26 @@ export default function SignUp() {
     setSubmitted(false);
   };
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
     setSubmitted(true);
     const errs = tab === 'student' ? validateStudentSignUp(student, users) : validateOrganizationSignUp(org, users);
     setErrors(errs);
     if (hasErrors(errs)) return;
+    setBusy(true);
+    const result = tab === 'student' ? await registerStudent(student) : await registerOrganization(org);
+    setBusy(false);
+    if (!result.ok) {
+      // the server checks again (for example, an email that is already registered)
+      setErrors(result.fields || {});
+      toast(result.error, 'error');
+      return;
+    }
     if (tab === 'student') {
-      const user = registerStudent(student);
       toast('Account created. Check your university email to verify it.');
-      navigate('/verify-student', { state: { justRegistered: true, email: user.email } });
+      navigate('/verify-student', { state: { justRegistered: true, email: result.user.email } });
     } else {
-      const user = registerOrganization(org);
-      navigate('/check-email', { state: { userId: user.id, email: user.email } });
+      navigate('/check-email', { state: { email: result.user.email } });
     }
   };
 
@@ -125,8 +133,8 @@ export default function SignUp() {
             {err('terms') && <span className="field-error">{err('terms')}</span>}
           </div>
 
-          <button type="submit" className="btn btn-primary btn-block">
-            {tab === 'student' ? 'Create Student Account' : 'Create Account'}
+          <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
+            {busy ? 'Creating account…' : tab === 'student' ? 'Create Student Account' : 'Create Account'}
           </button>
           <p className="small muted" style={{ margin: 0 }}>
             Already have an account? <Link to="/login">Log In</Link>

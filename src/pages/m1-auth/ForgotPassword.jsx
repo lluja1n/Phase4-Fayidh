@@ -3,17 +3,24 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { isValidEmail } from '../../data/mockHelpers.js';
+import { useApp } from '../../context/AppContext.jsx';
 import { TextField } from '../../components/ui.jsx';
 
 export default function ForgotPassword() {
+  const { forgotPassword } = useApp();
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
     if (!isValidEmail(email)) {
       setError('Enter a valid email address.');
+      return;
+    }
+    const result = await forgotPassword(email);
+    if (!result.ok) {
+      setError(result.error);
       return;
     }
     // For privacy, the same message is shown whether or not the email is registered.
