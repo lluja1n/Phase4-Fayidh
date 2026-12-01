@@ -14,7 +14,7 @@ export const LOCK_MINUTES = 15;
 
 function findByEmail(users, email) {
   const e = String(email).trim().toLowerCase();
-  return users.find((u) => u.email.toLowerCase() === e);
+  return users.find((u) => (u.email || '').toLowerCase() === e);
 }
 
 

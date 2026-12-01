@@ -1,5 +1,5 @@
 // M1 – 3.1.4 Verify University Email (Figures 5.2.7 – 5.2.8).
-// The "Demo inbox" simulates clicking the link in the email (valid or expired).
+// There is no email service yet, so the "Demo inbox" opens the link the server created (or an invalid one).
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -9,7 +9,7 @@ import { Alert, Badge } from '../../components/ui.jsx';
 const RESEND_SECONDS = 60;
 
 export default function VerifyStudent() {
-  const { currentUser, verifyStudent, toast } = useApp();
+  const { currentUser, inbox, verifyStudent, resendVerification, toast } = useApp();
   const [seconds, setSeconds] = useState(RESEND_SECONDS);
   const [linkState, setLinkState] = useState(null); // null | 'expired'
 
@@ -28,7 +28,7 @@ export default function VerifyStudent() {
           <p>
             <Badge status="verified" />
           </p>
-          <p className="muted">Your student account is verified. You can now request donations.</p>
+          <p className="muted">Your student account is verified. You can now send purchase and donation requests.</p>
           <Link to="/browse" className="btn btn-primary btn-block">
             Start browsing
           </Link>
@@ -37,15 +37,20 @@ export default function VerifyStudent() {
     );
   }
 
-  const resend = () => {
+  const resend = async () => {
     setSeconds(RESEND_SECONDS);
     setLinkState(null);
-    toast('A new verification link has been sent.', 'info');
+    const result = await resendVerification();
+    toast(result.ok ? 'A new verification link has been sent.' : result.error, result.ok ? 'info' : 'error');
   };
 
-  const openValidLink = () => {
-    verifyStudent(currentUser.id);
-    toast('Your student account is verified. You can now request donations.');
+  const openLink = async (token) => {
+    const result = await verifyStudent(token);
+    if (!result.ok) {
+      setLinkState('expired');
+      return;
+    }
+    toast('Your student account is verified. You can now send requests.');
   };
 
   return (
@@ -79,11 +84,15 @@ export default function VerifyStudent() {
           <strong>Demo inbox (simulation)</strong>
           <p className="small muted">There is no real email service, so open the link here:</p>
           <div className="row">
-            <button type="button" className="btn btn-primary btn-sm" onClick={openValidLink}>
-              Open verification link
-            </button>
-            <button type="button" className="btn btn-sm" onClick={() => setLinkState('expired')}>
-              Open an expired link
+            {inbox.verification?.token ? (
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => openLink(inbox.verification.token)}>
+                Open verification link
+              </button>
+            ) : (
+              <span className="small muted">Click &quot;Resend link&quot; to get a new link.</span>
+            )}
+            <button type="button" className="btn btn-sm" onClick={() => openLink('invalid-link')}>
+              Open an invalid link
             </button>
           </div>
         </div>

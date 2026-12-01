@@ -1,303 +1,248 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useLayoutEffect,
-  useMemo,
-  useState,
-} from "react";
-import { mockUsers } from "../data/mockUsers.js";
-import { mockListings } from "../data/mockListings.js";
-import { mockRequests } from "../data/mockRequests.js";
-import { mockCategories } from "../data/mockCategories.js";
-import {
-  buildOrganization,
-  buildStudent,
-  checkLogin,
-} from "../data/mockAuth.js";
-import { createId, today } from "../data/mockHelpers.js";
-import { applyAcceptance } from "../utils/rules.js";
+// Shared state for the whole app (Phase 5: data now comes from the Express + MongoDB API).
+// Pages read users, listings, requests and categories from here, and call the actions below.
+// Every action talks to the server first, then reloads the data, so all pages stay in sync.
 
-const STORAGE_KEY = "fayidh-demo-state-v1";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { api, failure, tokenStore } from '../api/client.js';
+import { createId } from '../data/mockHelpers.js';
+import { LoadingState } from '../components/ui.jsx';
 
-const initialState = () => ({
-  users: mockUsers,
-  listings: mockListings,
-  requests: mockRequests,
-  categories: mockCategories,
-  attempts: {},
-  currentUserId: null,
-});
+const EMPTY = { users: [], listings: [], requests: [], categories: [] };
 
-function loadState() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+// Collects people and listings that arrive inside other objects (owner of a listing, buyer of a request …).
+function buildData({ me, categories, listings = [], extraListings = [], users = [], requests = [] }) {
+  const userMap = new Map();
+  const addUser = (u, extra = {}) => {
+    if (!u?.id) return;
+    userMap.set(u.id, { ...(userMap.get(u.id) || {}), ...u, ...extra });
+  };
+  users.forEach((u) => addUser(u));
+  listings.forEach((l) => addUser(l.owner));
 
-    if (saved) {
-      const savedState = JSON.parse(saved);
+  const listingMap = new Map();
+  for (const l of extraListings) if (l && !listingMap.has(l.id)) listingMap.set(l.id, l);
+  for (const l of listings) listingMap.set(l.id, { ...(listingMap.get(l.id) || {}), ...l });
 
-      // Update images for existing mock listings
-      const updatedListings = (savedState.listings ?? mockListings).map(
-        (listing) => {
-          const updatedMock = mockListings.find(
-            (item) => item.id === listing.id,
-          );
-
-          return updatedMock
-            ? { ...listing, images: updatedMock.images }
-            : listing;
-        },
-      );
-
-      return {
-        ...initialState(),
-        ...savedState,
-        listings: updatedListings,
-      };
-    }
-  } catch {
-    // Use initial data if saved data cannot be loaded
+  const requestMap = new Map();
+  for (const r of requests) {
+    requestMap.set(r.id, r);
+    if (r.listing && !listingMap.has(r.listing.id)) listingMap.set(r.listing.id, r.listing);
+    addUser(r.requester);
+    addUser(r.seller);
+    // contact details are sent by the server only after a request is accepted
+    const otherId = r.requester?.id || r.seller?.id;
+    if (r.contact && otherId) addUser({ id: otherId }, { email: r.contact.email, phone: r.contact.phone, contactName: r.contact.contactName });
   }
+  if (me) addUser(me);
 
-  return initialState();
+  return { categories, users: [...userMap.values()], listings: [...listingMap.values()], requests: [...requestMap.values()] };
+}
+
+async function fetchAll(me) {
+  const [categories, publicListings] = await Promise.all([api('GET', '/categories'), api('GET', '/listings')]);
+  const parts = { me, categories, listings: publicListings };
+
+  if (me?.role === 'admin') {
+    const [allListings, users, requests] = await Promise.all([api('GET', '/admin/listings'), api('GET', '/admin/users'), api('GET', '/admin/requests')]);
+    return buildData({ ...parts, listings: allListings, users, requests });
+  }
+  if (me?.role === 'organization') {
+    const [mine, incoming, sent] = await Promise.all([api('GET', '/seller/listings'), api('GET', '/seller/requests'), api('GET', '/users/me/requests')]);
+    const own = mine.map((l) => ({ ...l, owner: { id: me.id, name: me.name, orgType: me.orgType, city: me.city, status: me.status } }));
+    return buildData({ ...parts, listings: [...publicListings, ...own], requests: [...incoming, ...sent] });
+  }
+  if (me?.role === 'student') {
+    return buildData({ ...parts, requests: await api('GET', '/users/me/requests') });
+  }
+  return buildData(parts);
 }
 
 const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
-  const [state, setState] = useState(loadState);
+  const [data, setData] = useState(EMPTY);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [inbox, setInbox] = useState({}); // simulated emails: { activation, verification }
   const [toasts, setToasts] = useState([]);
+  const meRef = useRef(null);
 
-  useLayoutEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {}
-  }, [state]);
-
-  const toast = useCallback((message, kind = "success") => {
-    const id = createId("t");
+  const toast = useCallback((message, kind = 'success') => {
+    const id = createId('t');
     setToasts((t) => [...t, { id, message, kind }]);
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 4000);
   }, []);
-  const dismissToast = useCallback(
-    (id) => setToasts((t) => t.filter((x) => x.id !== id)),
-    [],
+  const dismissToast = useCallback((id) => setToasts((t) => t.filter((x) => x.id !== id)), []);
+
+  const setMe = useCallback((user) => {
+    meRef.current = user;
+    setCurrentUser(user);
+  }, []);
+
+  // Reloads everything the current user is allowed to see.
+  const refresh = useCallback(async () => {
+    setData(await fetchAll(meRef.current));
+  }, []);
+
+  // First load: restore the login (if any), then load the data.
+  const start = useCallback(async () => {
+    setLoadError('');
+    try {
+      if (tokenStore.get()) {
+        try {
+          setMe((await api('GET', '/auth/me')).user);
+        } catch {
+          tokenStore.set(null);
+          setMe(null);
+        }
+      }
+      await refresh();
+      setReady(true);
+    } catch (err) {
+      setLoadError(err.message);
+    }
+  }, [refresh, setMe]);
+
+  useEffect(() => {
+    start();
+  }, [start]);
+
+  // Runs an API call; on success reloads the data and returns { ok: true, ...response }.
+  const run = useCallback(
+    async (call, { reload = true } = {}) => {
+      try {
+        const res = await call();
+        // keep simulated emails (activation / verification links) for the demo inbox
+        if (res?.demoEmail) setInbox((box) => ({ ...box, [res.demoEmail.kind]: { token: res.demoEmail.token, email: res.user?.email } }));
+        if (reload) await refresh();
+        return { ok: true, ...(res || {}) };
+      } catch (err) {
+        if (err.code === 'suspended' && meRef.current) {
+          tokenStore.set(null);
+          setMe(null);
+          await refresh().catch(() => {});
+        }
+        return failure(err);
+      }
+    },
+    [refresh, setMe],
   );
 
+  /* ---------- M1: accounts ---------- */
   const login = useCallback(
-    (email, password, portal = "user", mode) => {
-      const result = checkLogin({
-        users: state.users,
-        attempts: state.attempts,
-        email,
-        password,
-        portal,
-        mode,
-      });
-      setState((s) => ({
-        ...s,
-        attempts: result.attempts,
-        currentUserId: result.ok ? result.user.id : s.currentUserId,
-      }));
+    async (email, password, portal = 'user', mode) => {
+      try {
+        const res = await api('POST', '/auth/login', { email, password, portal, mode });
+        tokenStore.set(res.token);
+        // load this user's data first, then switch the pages to the logged-in view
+        meRef.current = res.user;
+        await refresh();
+        setMe(res.user);
+        return { ok: true, user: res.user };
+      } catch (err) {
+        return failure(err);
+      }
+    },
+    [refresh, setMe],
+  );
+
+  const logout = useCallback(() => {
+    tokenStore.set(null);
+    setMe(null);
+    setInbox({});
+    refresh().catch(() => {});
+  }, [refresh, setMe]);
+
+  const registerOrganization = useCallback((form) => run(() => api('POST', '/auth/register/organization', form), { reload: false }), [run]);
+
+  const registerStudent = useCallback(
+    async (form) => {
+      const result = await run(() => api('POST', '/auth/register/student', form), { reload: false });
+      if (result.ok) {
+        tokenStore.set(result.token);
+        meRef.current = result.user;
+        await refresh();
+        setMe(result.user);
+      }
       return result;
     },
-    [state.users, state.attempts],
+    [run, refresh, setMe],
   );
 
-  const logout = useCallback(
-    () => setState((s) => ({ ...s, currentUserId: null })),
-    [],
-  );
+  const activateAccount = useCallback((token) => run(() => api('POST', `/auth/activate/${encodeURIComponent(token)}`), { reload: false }), [run]);
+  const resendActivation = useCallback((email) => run(() => api('POST', '/auth/activation/resend', { email }), { reload: false }), [run]);
 
-  const registerOrganization = useCallback((form) => {
-    const user = buildOrganization(form);
-    setState((s) => ({ ...s, users: [...s.users, user] }));
-    return user;
-  }, []);
-
-  const registerStudent = useCallback((form) => {
-    const user = buildStudent(form);
-    setState((s) => ({
-      ...s,
-      users: [...s.users, user],
-      currentUserId: user.id,
-    }));
-    return user;
-  }, []);
-
-  const updateUser = useCallback((id, changes) => {
-    setState((s) => ({
-      ...s,
-      users: s.users.map((u) => (u.id === id ? { ...u, ...changes } : u)),
-    }));
-  }, []);
-
-  const activateAccount = useCallback(
-    (id) => updateUser(id, { status: "active" }),
-    [updateUser],
-  );
   const verifyStudent = useCallback(
-    (id) => updateUser(id, { verified: true }),
-    [updateUser],
+    async (token) => {
+      const result = await run(() => api('POST', '/auth/verify-student', { token }), { reload: false });
+      if (result.ok) setMe(result.user);
+      return result;
+    },
+    [run, setMe],
+  );
+  const resendVerification = useCallback(() => run(() => api('POST', '/auth/verification/resend'), { reload: false }), [run]);
+  const forgotPassword = useCallback((email) => run(() => api('POST', '/auth/forgot-password', { email }), { reload: false }), [run]);
+
+  const updateProfile = useCallback(
+    async (changes) => {
+      const result = await run(() => api('PUT', '/users/me', changes));
+      if (result.ok) setMe(result.user);
+      return result;
+    },
+    [run, setMe],
+  );
+  const changePassword = useCallback(
+    (currentPassword, newPassword) => run(() => api('PUT', '/users/me/password', { currentPassword, newPassword }), { reload: false }),
+    [run],
   );
 
-  const createListing = useCallback((data) => {
-    const listing = {
-      ...data,
-      id: createId("l"),
-      status: "available",
-      createdAt: today(),
-    };
-    setState((s) => ({ ...s, listings: [listing, ...s.listings] }));
-    return listing;
-  }, []);
-
-  const updateListing = useCallback((id, changes) => {
-    setState((s) => ({
-      ...s,
-      listings: s.listings.map((l) => (l.id === id ? { ...l, ...changes } : l)),
-    }));
-  }, []);
-
+  /* ---------- M3: seller listings (M2: admin removes) ---------- */
+  const createListing = useCallback((listing) => run(() => api('POST', '/seller/listings', listing)), [run]);
+  const updateListing = useCallback((id, listing) => run(() => api('PUT', `/seller/listings/${id}`, listing)), [run]);
   const removeListing = useCallback(
-    (id) => updateListing(id, { status: "removed" }),
-    [updateListing],
+    (id) => run(() => (meRef.current?.role === 'admin' ? api('PATCH', `/admin/listings/${id}/remove`) : api('DELETE', `/seller/listings/${id}`))),
+    [run],
   );
 
-  const createRequest = useCallback((data) => {
-    const request = {
+  /* ---------- M4: requests (M1: cancel own) ---------- */
+  const createRequest = useCallback(
+    ({ listingId, type, quantity, purpose }) => run(() => api('POST', '/requests', { listingId, type, quantity, purpose })),
+    [run],
+  );
+  const cancelRequest = useCallback((id) => run(() => api('PATCH', `/users/me/requests/${id}/cancel`)), [run]);
+  const acceptRequest = useCallback((id) => run(() => api('PATCH', `/seller/requests/${id}/accept`)), [run]);
+  const rejectRequest = useCallback((id, reason = '') => run(() => api('PATCH', `/seller/requests/${id}/reject`, { reason })), [run]);
+
+  /* ---------- M5: admin ---------- */
+  const setUserStatus = useCallback((id, status) => run(() => api('PATCH', `/admin/users/${id}/status`, { status })), [run]);
+  const addCategory = useCallback((name, description = '') => run(() => api('POST', '/categories', { name, description })), [run]);
+  const updateCategory = useCallback((id, changes) => run(() => api('PUT', `/categories/${id}`, changes)), [run]);
+  const deleteCategory = useCallback((id) => run(() => api('DELETE', `/categories/${id}`)), [run]);
+
+  const value = useMemo(
+    () => ({
       ...data,
-      id: createId("r"),
-      status: "pending",
-      reason: "",
-      createdAt: today(),
-    };
-    setState((s) => ({ ...s, requests: [request, ...s.requests] }));
-    return request;
-  }, []);
-
-  const setRequest = (s, id, changes) =>
-    s.requests.map((r) => (r.id === id ? { ...r, ...changes } : r));
-
-  const cancelRequest = useCallback(
-    (id) => {
-      const req = state.requests.find((r) => r.id === id);
-
-      if (!req || req.status !== "pending")
-        return { error: "This request can no longer be cancelled." };
-      if (req.requesterId !== state.currentUserId) {
-        return { error: "You can only cancel your own requests." };
-      }
-      setState((s) => ({
-        ...s,
-        requests: setRequest(s, id, { status: "cancelled" }),
-      }));
-      return { ok: true };
-    },
-    [state.requests, state.currentUserId],
-  );
-
-  const acceptRequest = useCallback(
-    (id) => {
-      const req = state.requests.find((r) => r.id === id);
-      const listing = req && state.listings.find((l) => l.id === req.listingId);
-      if (!req || !listing) return { error: "Request not found." };
-      if (listing.ownerId !== state.currentUserId) {
-        return { error: "You are not allowed to accept this request." };
-      }
-      const result = applyAcceptance(listing, req);
-      if (result.error) return result;
-      setState((s) => ({
-        ...s,
-        requests: setRequest(s, id, { status: "accepted", decidedAt: today() }),
-        listings: s.listings.map((l) =>
-          l.id === listing.id ? result.listing : l,
-        ),
-      }));
-      return { ok: true };
-    },
-    [state.requests, state.listings, state.currentUserId],
-  );
-
-  const rejectRequest = useCallback(
-    (id, reason) => {
-      const req = state.requests.find((r) => r.id === id);
-      const listing = req
-        ? state.listings.find((l) => l.id === req.listingId)
-        : null;
-
-      if (!req) {
-        return { error: "Request not found." };
-      }
-
-      if (!listing || listing.ownerId !== state.currentUserId) {
-        return { error: "You are not allowed to reject this request." };
-      }
-
-      if (req.status !== "pending") {
-        return { error: "This request is no longer pending." };
-      }
-
-      setState((s) => ({
-        ...s,
-        requests: setRequest(s, id, {
-          status: "rejected",
-          reason: reason.trim(),
-          decidedAt: today(),
-        }),
-      }));
-      return { ok: true };
-    },
-    [state.requests, state.listings, state.currentUserId],
-  );
-
-  const addCategory = useCallback((name, description = "") => {
-    const cat = {
-      id: createId("cat"),
-      name: name.trim(),
-      description: description.trim(),
-    };
-    setState((s) => ({ ...s, categories: [...s.categories, cat] }));
-  }, []);
-  const updateCategory = useCallback((id, changes) => {
-    setState((s) => ({
-      ...s,
-      categories: s.categories.map((c) =>
-        c.id === id ? { ...c, ...changes } : c,
-      ),
-    }));
-  }, []);
-  const deleteCategory = useCallback((id) => {
-    setState((s) => ({
-      ...s,
-      categories: s.categories.filter((c) => c.id !== id),
-    }));
-  }, []);
-
-  const resetDemo = useCallback(() => {
-    setState(initialState());
-    toast("Demo data has been reset.", "info");
-  }, [toast]);
-
-  const value = useMemo(() => {
-    const currentUser =
-      state.users.find((u) => u.id === state.currentUserId) || null;
-    return {
-      ...state,
       currentUser,
+      inbox,
       toasts,
       toast,
       dismissToast,
-      getUser: (id) => state.users.find((u) => u.id === id),
-      getListing: (id) => state.listings.find((l) => l.id === id),
-      getCategory: (id) => state.categories.find((c) => c.id === id),
+      refresh,
+      getUser: (id) => data.users.find((u) => u.id === id),
+      getListing: (id) => data.listings.find((l) => l.id === id),
+      getCategory: (id) => data.categories.find((c) => c.id === id),
       login,
       logout,
       registerOrganization,
       registerStudent,
-      updateUser,
       activateAccount,
+      resendActivation,
       verifyStudent,
+      resendVerification,
+      forgotPassword,
+      updateProfile,
+      changePassword,
       createListing,
       updateListing,
       removeListing,
@@ -305,42 +250,37 @@ export function AppProvider({ children }) {
       cancelRequest,
       acceptRequest,
       rejectRequest,
-      setUserStatus: (id, status) => updateUser(id, { status }),
+      setUserStatus,
       addCategory,
       updateCategory,
       deleteCategory,
-      resetDemo,
-    };
-  }, [
-    state,
-    toasts,
-    toast,
-    dismissToast,
-    login,
-    logout,
-    registerOrganization,
-    registerStudent,
-    updateUser,
-    activateAccount,
-    verifyStudent,
-    createListing,
-    updateListing,
-    removeListing,
-    createRequest,
-    cancelRequest,
-    acceptRequest,
-    rejectRequest,
-    addCategory,
-    updateCategory,
-    deleteCategory,
-    resetDemo,
-  ]);
+    }),
+    [data, currentUser, inbox, toasts, toast, dismissToast, refresh, login, logout, registerOrganization, registerStudent, activateAccount, resendActivation, verifyStudent, resendVerification, forgotPassword, updateProfile, changePassword, createListing, updateListing, removeListing, createRequest, cancelRequest, acceptRequest, rejectRequest, setUserStatus, addCategory, updateCategory, deleteCategory],
+  );
+
+  if (!ready) {
+    return (
+      <div className="container page">
+        {loadError ? (
+          <div className="card stack" role="alert" style={{ textAlign: 'center' }}>
+            <h1 style={{ fontSize: '1.4rem' }}>Unable to load Fayidh</h1>
+            <p className="muted">{loadError}</p>
+            <button type="button" className="btn btn-primary" onClick={start}>
+              Try again
+            </button>
+          </div>
+        ) : (
+          <LoadingState label="Loading Fayidh…" />
+        )}
+      </div>
+    );
+  }
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
 
 export function useApp() {
   const ctx = useContext(AppContext);
-  if (!ctx) throw new Error("useApp must be used inside <AppProvider>");
+  if (!ctx) throw new Error('useApp must be used inside <AppProvider>');
   return ctx;
 }

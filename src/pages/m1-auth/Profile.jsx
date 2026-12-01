@@ -18,7 +18,7 @@ const LOGO_TYPES = ['image/jpeg', 'image/png'];
 const LOGO_MAX = 2 * 1024 * 1024;
 
 function OrganizationForm({ user }) {
-  const { updateUser, toast } = useApp();
+  const { updateProfile, toast } = useApp();
   const [form, setForm] = useState({
     name: user.name,
     contactName: user.contactName,
@@ -45,7 +45,7 @@ function OrganizationForm({ user }) {
     setErrors({ ...errors, logo: '' });
   };
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
     const errs = {
       name: form.name.trim() ? '' : 'This field is required.',
@@ -55,7 +55,12 @@ function OrganizationForm({ user }) {
     };
     setErrors(errs);
     if (hasErrors(errs)) return;
-    updateUser(user.id, { ...form, name: form.name.trim(), contactName: form.contactName.trim() });
+    const result = await updateProfile({ ...form, name: form.name.trim(), contactName: form.contactName.trim() });
+    if (!result.ok) {
+      setErrors(result.fields || {});
+      toast(result.error, 'error');
+      return;
+    }
     toast('Profile updated successfully.');
   };
 
@@ -106,13 +111,13 @@ function OrganizationForm({ user }) {
 }
 
 function StudentForm({ user }) {
-  const { users, updateUser, toast } = useApp();
+  const { users, updateProfile, toast } = useApp();
   const [form, setForm] = useState({ name: user.name, university: user.university, email: user.email, phone: user.phone, city: user.city || '' });
   const [errors, setErrors] = useState({});
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
     const email = form.email.trim().toLowerCase();
     let emailError = '';
@@ -128,7 +133,12 @@ function StudentForm({ user }) {
     setErrors(errs);
     if (hasErrors(errs)) return;
     const emailChanged = email !== user.email;
-    updateUser(user.id, { ...form, name: form.name.trim(), email, ...(emailChanged ? { verified: false } : {}) });
+    const result = await updateProfile({ ...form, name: form.name.trim(), email });
+    if (!result.ok) {
+      setErrors(result.fields || {});
+      toast(result.error, 'error');
+      return;
+    }
     toast(emailChanged ? 'Please verify your new university email. Requests are paused until it is verified.' : 'Profile updated successfully.', emailChanged ? 'info' : 'success');
   };
 
@@ -162,23 +172,28 @@ function StudentForm({ user }) {
   );
 }
 
-function ChangePassword({ user }) {
-  const { updateUser, toast } = useApp();
+function ChangePassword() {
+  const { changePassword, toast } = useApp();
   const empty = { current: '', next: '', confirm: '' };
   const [form, setForm] = useState(empty);
   const [errors, setErrors] = useState({});
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
     const errs = {
-      current: form.current === user.password ? '' : 'Current password is incorrect.',
+      current: form.current ? '' : 'Enter your current password.',
       next: isStrongPassword(form.next) ? '' : 'At least 8 characters, with letters and numbers.',
       confirm: form.confirm && form.confirm === form.next ? '' : 'Passwords do not match.',
     };
     setErrors(errs);
     if (hasErrors(errs)) return;
-    updateUser(user.id, { password: form.next });
+    // the server checks the current password
+    const result = await changePassword(form.current, form.next);
+    if (!result.ok) {
+      setErrors({ current: result.fields?.currentPassword || '', next: result.fields?.newPassword || '' });
+      return;
+    }
     setForm(empty);
     toast('Password updated successfully.');
   };

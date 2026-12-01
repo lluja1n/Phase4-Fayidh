@@ -17,12 +17,15 @@ export default function Login() {
   const [mode, setMode] = useState('organization');
   const [form, setForm] = useState({ email: '', password: '', remember: true });
   const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
-    const result = login(form.email, form.password, 'user', mode);
+    setBusy(true);
+    const result = await login(form.email, form.password, 'user', mode);
+    setBusy(false);
     if (!result.ok) {
       setError(result);
       return;
@@ -50,7 +53,7 @@ export default function Login() {
             <Alert kind="error">
               <p>{error.error}</p>
               {error.code === 'not-activated' && (
-                <Link to="/check-email" state={{ userId: error.user.id, email: error.user.email }}>
+                <Link to="/check-email" state={{ email: error.body?.email || form.email }}>
                   Resend activation email
                 </Link>
               )}
@@ -76,8 +79,8 @@ export default function Login() {
               Forgot password?
             </Link>
           </div>
-          <button type="submit" className="btn btn-primary btn-block">
-            Log In
+          <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
+            {busy ? 'Logging in…' : 'Log In'}
           </button>
           <div className="divider">{mode === 'student' ? 'Are you an organization?' : 'Are you a student?'}</div>
           {mode === 'organization' ? (

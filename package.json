@@ -9,7 +9,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "server": "npm --prefix server run dev",
+    "start": "node server/src/server.js"
   },
   "dependencies": {
     "react": "^19.1.0",
