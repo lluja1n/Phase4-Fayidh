@@ -19,10 +19,10 @@ export default function AdminLogin() {
     setError('');
   };
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
 
-    const result = login(form.email, form.password, 'admin');
+    const result = await login(form.email, form.password, 'admin');
 
     if (!result.ok) {
       setError(result.error);

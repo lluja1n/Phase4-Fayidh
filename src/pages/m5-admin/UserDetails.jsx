@@ -29,21 +29,21 @@ export default function UserDetails() {
   const userRequests = requests.filter((request) => request.requesterId === user.id);
 
   //Confirm the selected account action
-  const confirm = () => {
+  const confirm = async () => {
     const current = getUser(id).status;
 
     if (action === 'suspend') {
       if (current === 'suspended') {
         toast('This account is already suspended.', 'error');
       } else {
-        setUserStatus(id, 'suspended');
-        toast('Account suspended.');
+        const result = await setUserStatus(id, 'suspended');
+        toast(result.ok ? 'Account suspended.' : result.error, result.ok ? 'success' : 'error');
       }
     } else if (current === 'active') {
       toast('This account is already active.', 'error');
     } else {
-      setUserStatus(id, 'active');
-      toast('Account reactivated.');
+      const result = await setUserStatus(id, 'active');
+      toast(result.ok ? 'Account reactivated.' : result.error, result.ok ? 'success' : 'error');
     }
 
     setAction(null);
