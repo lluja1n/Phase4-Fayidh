@@ -20,7 +20,7 @@ export default function SellerListingDetails() {
     // Show a mesage if the listing not exist
     if (!listing) {
         return (
-            <section className="page">
+            <section className="container page seller-my-listings">
                 <h1>Listing not found</h1>
             </section>
         );
@@ -33,7 +33,7 @@ export default function SellerListingDetails() {
 
 
     return (
-        <section className="page">
+        <section className="container page seller-my-listings">
 
             <Link to="/seller/listings" className="back-link">
                 ← Back to My Listings

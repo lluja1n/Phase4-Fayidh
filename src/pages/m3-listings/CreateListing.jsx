@@ -2,6 +2,9 @@ import { useNavigate } from "react-router-dom";
 import { useApp } from "../../context/AppContext.jsx";
 import ListingForm from "./ListingForm.jsx";
 
+import "./SellerListings.css";
+
+
 // Shows the server's message (for example a field that failed validation on the server).
 const serverMessage = (result) => Object.values(result.fields || {})[0] || result.error;
 
@@ -29,7 +32,7 @@ export default function CreateListing() {
 
     if (!currentUser) {
         return (
-            <section className="page">
+            <section className="container page seller-my-listings">
                 <h1>Login Required</h1>
                 <p>Please log in to create a listing.</p>
                 <button
@@ -48,7 +51,7 @@ export default function CreateListing() {
         currentUser.status !== "active"
     ) {
         return (
-            <section className="page">
+            <section className="container page seller-my-listings">
                 <h1>Access Denied</h1>
                 <p>Only active organizations can create listings.</p>
             </section>
@@ -57,7 +60,7 @@ export default function CreateListing() {
 
 
     return (
-        <section className="page">
+       <section className="container page seller-my-listings">
             <h1>Create Listing</h1>
             <p>Describe your surplus material.</p>
 
