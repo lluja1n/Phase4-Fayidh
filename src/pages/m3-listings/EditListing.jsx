@@ -39,7 +39,7 @@ export default function EditListing() {
 
     if (!listing) {
         return (
-            <section className="page">
+            <section className="container page">
                 <h1>Listing not found</h1>
                 <p>You cannot edit this listing.</p>
             </section>
@@ -47,7 +47,7 @@ export default function EditListing() {
     }
 
     return (
-        <section className="page">
+        <section className="container page">
             <h1>Edit Listing</h1>
             <p>Update your surplus material information.</p>
 
