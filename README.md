@@ -354,6 +354,10 @@ Admin routes need an **admin** token (from `POST /api/auth/login` with `"portal"
 - **Manual / Postman:** import the routes above; log in first and paste the token into the `Authorization` header.
 - **Front end:** `npm run test`, `npm run lint`, `npm run build`.
 
+## Deployment (Phase 6)
+
+The live site runs as one Render web service (Express serves the API and the React build) with a MongoDB Atlas database, over HTTPS. Step-by-step instructions, the production settings, and the live testing checklist are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
 ## Team Members
 
 | Member | Role | Back-end part |
