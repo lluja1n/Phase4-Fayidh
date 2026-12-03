@@ -29,3 +29,12 @@ Most of the Phase 5 back-end code and the front-end API connection were generate
 | A05 | Deemah Alrashed (M5) | Claude (Claude Opus 5.5) | Category model, category and admin APIs (dashboard numbers, users, suspend / reactivate), seed data and script, tests, admin pages | `server/src/models/Category.js`, `server/src/controllers/categoryController.js`, `server/src/controllers/adminController.js`, `server/src/routes/categories.routes.js`, `server/src/routes/admin.routes.js`, `server/src/seed/*`, `server/tests/admin.test.js`, `src/pages/m5-admin/AdminLogin.jsx`, `src/pages/m5-admin/UserDetails.jsx`, `src/pages/m5-admin/CategoryManagement.jsx`, `README.md` (M5 section) |
 
 No AI used: none – all five members used AI in Phase 5 (declared above).
+
+## Phase 6 – Deployment
+
+The deployment setup and guide were generated with Claude in the team's shared conversation. Full evidence is in the Phase 6 AI Evidence ZIP on Blackboard. The database connection string, JWT secret and admin password were never shared with the AI tool.
+
+| ID  | Member | Tool (model) | Purpose | Files affected |
+|-----|--------|--------------|---------|----------------|
+| C01 | Sarah Alsuwaybi (M1) | Claude (Claude Opus 5.5) | Shared conversation: deployment plan, Render setup steps, fixing the deploy (environment variables, loading the demo data), local connection troubleshooting (DNS) | Render settings (not in the repo) |
+| A01 | Sarah Alsuwaybi (M1) | Claude (Claude Opus 5.5) | Render build script and Node version, deployment guide, README deployment section | `package.json`, `docs/DEPLOYMENT.md`, `README.md` (Deployment section) |
