@@ -38,3 +38,4 @@ The deployment setup and guide were generated with Claude in the team's shared c
 |-----|--------|--------------|---------|----------------|
 | C01 | Sarah Alsuwaybi (M1) | Claude (Claude Opus 5.5) | Shared conversation: deployment plan, Render setup steps, fixing the deploy (environment variables, loading the demo data), local connection troubleshooting (DNS) | Render settings (not in the repo) |
 | A01 | Sarah Alsuwaybi (M1) | Claude (Claude Opus 5.5) | Render build script and Node version, deployment guide, README deployment section | `package.json`, `docs/DEPLOYMENT.md`, `README.md` (Deployment section) |
+| C05 | Deemah Alrashed (M5) | ChatGPT (GPT-6.2) | Guidance on repository security checks, demo account verification, student access restriction testing, and README updates | `README.md` |
