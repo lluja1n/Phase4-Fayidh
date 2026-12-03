@@ -86,11 +86,11 @@ There is **no admin sign-up**: the only admin account is created by the seed scr
 
 ## Demo Accounts (after seeding)
 
-All demo users have the password `Fayidh123`.
+All non-admin demo users have the password `Fayidh123`. The admin password is provided separately in the Blackboard submission.
 
 | Role | Email | Notes |
 | --- | --- | --- |
-| Admin | value of `ADMIN_EMAIL` | Log in at `/admin/login` only |
+| Admin | `admin@fayidh.com` | Log in at `/admin/login` only |
 | Organization — Business | `sara@alnoor.com` | Sells and buys; cannot request donations |
 | Organization — Educational | `khalid@dtc.edu.sa` | Sells, buys, and requests donations |
 | Organization — Business | `mona@greenbuild.com` | Has pending requests on its listings |
@@ -357,6 +357,7 @@ Admin routes need an **admin** token (from `POST /api/auth/login` with `"portal"
 ## Deployment (Phase 6)
 
 The live site runs as one Render web service (Express serves the API and the React build) with a MongoDB Atlas database, over HTTPS. Step-by-step instructions, the production settings, and the live testing checklist are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+**Live website:** https://fayidh.onrender.com/
 
 ## Team Members
 
