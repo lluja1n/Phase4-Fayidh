@@ -152,7 +152,7 @@ export default function ListingForm({
             !Number.isInteger(Number(formData.quantity)) ||
             Number(formData.quantity) <= 0
         ) {
-            newErrors.quantity = "Quantity must be a positive whole number.";
+            newErrors.quantity = "Quantity must be a positive number.";
         }
 
 
@@ -388,7 +388,8 @@ export default function ListingForm({
 
             {Object.values(errors).some((error) => error !== "") && (
                 <p className="form-error">
-                    Please correct the highlighted fields before publishing.
+                    Please correct the highlighted fields before{" "}
+                    {submitLabel === "Save Changes" ? "saving" : "publishing"}.
                 </p>
             )}
 

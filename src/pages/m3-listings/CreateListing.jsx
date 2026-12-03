@@ -29,7 +29,7 @@ export default function CreateListing() {
 
     if (!currentUser) {
         return (
-            <section className="page">
+            <section className="container page">
                 <h1>Login Required</h1>
                 <p>Please log in to create a listing.</p>
                 <button
@@ -48,7 +48,7 @@ export default function CreateListing() {
         currentUser.status !== "active"
     ) {
         return (
-            <section className="page">
+            <section className="container page">
                 <h1>Access Denied</h1>
                 <p>Only active organizations can create listings.</p>
             </section>
@@ -57,7 +57,7 @@ export default function CreateListing() {
 
 
     return (
-        <section className="page">
+        <section className="container page">
             <h1>Create Listing</h1>
             <p>Describe your surplus material.</p>
 

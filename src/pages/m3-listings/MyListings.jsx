@@ -1,10 +1,15 @@
 import "./SellerListings.css";
+import { useState } from "react";
 import { useApp } from "../../context/AppContext.jsx";
 import { Link } from "react-router-dom";
+import { ConfirmModal } from "../../components/ui.jsx";
 
 export default function MyListings() {
 
     const { listings, categories, currentUser, removeListing, toast } = useApp();
+
+    // The listing waiting for the Seller to confirm removal (FR 3.2.6)
+    const [listingToRemove, setListingToRemove] = useState(null);
 
     const myListings = listings.filter(
         (listing) => listing.ownerId === currentUser?.id
@@ -19,7 +24,8 @@ export default function MyListings() {
     }
 
 
-    async function handleRemove(listingId) {
+    // Step 1: "Remove" only opens the confirmation modal
+    function askToRemove(listingId) {
         const listing = myListings.find(
             (item) => item.id === listingId
         );
@@ -28,22 +34,22 @@ export default function MyListings() {
             return;
         }
 
-        const confirmed = window.confirm(
-            `Are you sure you want to remove "${listing.name}"?`
-        );
+        setListingToRemove(listing);
+    }
 
-        if (!confirmed) {
-            return;
-        }
+    // Step 2: the listing is removed only after "Confirm Remove"
+    async function confirmRemove() {
+        const listing = listingToRemove;
+        setListingToRemove(null);
 
-        const result = await removeListing(listingId);
+        const result = await removeListing(listing.id);
         toast(result.ok ? "Listing removed successfully." : result.error, result.ok ? "success" : "error");
     }
 
 
     if (!currentUser) {
         return (
-            <section className="page">
+            <section className="container page">
                 <h1>Login Required</h1>
                 <p>Please log in to manage your listings.</p>
                 <Link to="/login" className="btn btn-primary">
@@ -88,7 +94,7 @@ export default function MyListings() {
                 <div className="seller-empty-state">
                     <h2>No Listings Yet</h2>
                     <p>
-                        You haven't created any listings yet.
+                        You have no listings yet.
                         Start by adding your first surplus material.
                     </p>
 
@@ -114,10 +120,10 @@ export default function MyListings() {
                         <tbody>
                             {myListings.map((listing) => (
                                 <tr key={listing.id}>
-                                    <td>{listing.name}</td>
-                                    <td>{getCategoryName(listing.categoryId)}</td>
-                                    <td>{listing.quantity}</td>
-                                    <td>
+                                    <td data-label="Item">{listing.name}</td>
+                                    <td data-label="Category">{getCategoryName(listing.categoryId)}</td>
+                                    <td data-label="Quantity">{listing.quantity}</td>
+                                    <td data-label="Type / Price">
                                         <span className={`badge badge-${listing.type}`}>
                                             {listing.type === "sale"
                                                 ? "For Sale"
@@ -129,14 +135,14 @@ export default function MyListings() {
                                         )}
                                     </td>
 
-                                    <td>
+                                    <td data-label="Status">
                                         <span className={`badge badge-${listing.status}`}>
                                             {listing.status}
                                         </span>
                                     </td>
 
 
-                                    <td>
+                                    <td data-label="Actions">
                                         <div className="seller-listing-actions">
                                             <Link
                                                 to={`/seller/listings/${listing.id}`}
@@ -167,7 +173,7 @@ export default function MyListings() {
                                             <button
                                                 type="button"
                                                 className="btn seller-remove-btn"
-                                                onClick={() => handleRemove(listing.id)}
+                                                onClick={() => askToRemove(listing.id)}
                                                 disabled={listing.status === "removed"}
                                             >
                                                 Remove
@@ -182,6 +188,20 @@ export default function MyListings() {
                         </tbody>
                     </table>
                 </div>
+            )}
+
+            {listingToRemove && (
+                <ConfirmModal
+                    title="Remove Listing"
+                    message="Are you sure you want to remove this listing?"
+                    confirmLabel="Confirm Remove"
+                    cancelLabel="Cancel"
+                    danger
+                    onConfirm={confirmRemove}
+                    onCancel={() => setListingToRemove(null)}
+                >
+                    <p><strong>{listingToRemove.name}</strong></p>
+                </ConfirmModal>
             )}
         </section>
     );
