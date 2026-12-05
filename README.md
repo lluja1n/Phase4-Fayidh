@@ -372,3 +372,10 @@ The live site runs as one Render web service (Express serves the API and the Rea
 ## Repository
 
 https://github.com/lluja1n/Phase4-Fayidh
+
+## Demo Video
+
+A short demonstration of the Fayidh website covering
+guest, student, organization, and admin functionalities.
+
+[Watch the Demo Video](https://drive.google.com/drive/folders/15-LN5sPS3OMYP5NFYysdqCiPGYVCXHNv?usp=share_link)
