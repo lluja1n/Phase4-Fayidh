@@ -28,7 +28,10 @@ Most of the Phase 5 back-end code (Express server, MongoDB models, API routes, t
 - **AI tool / model:** Claude (Anthropic, Claude Opus 5.5), from the team's shared conversation
 - **Purpose:** Generating the browse / search / filter / listing-details API and the admin listing moderation API, their tests and README section, and connecting the admin listing pages to the API; I reviewed and tested my part.
 - **Files affected:** `server/src/controllers/listingController.js`, `server/src/routes/listings.routes.js`, `server/src/routes/adminListings.routes.js`, `server/tests/listings.test.js`, `src/pages/m2-browse/AdminListings.jsx`, `src/pages/m2-browse/AdminListingDetails.jsx`, `README.md` (M2 API section)
-
+- **Conversation ID:** C03
+- **AI tool / model:** ChatGPT (OpenAI, GPT-6.2)
+- **Purpose:** Understanding Phase 5 requirements, manually executing implementation steps on macOS, reviewing backend and frontend API integration, troubleshooting Git and API testing issues, and reviewing documentation and submission requirements.
+- **Related work:** M2 back-end implementation, public listing APIs, admin listing management, front-end API integration, Git workflow, `README.md`, and `AI_USAGE.md`.
 ### Nora Alqahtani (M3)
 - **AI tool / model:** Claude (Anthropic, Claude Opus 5.5), from the team's shared conversation
 - **Purpose:** Generating the Listing model, the seller listing API (create, view, edit, remove, image and field validation), its tests and README section, and connecting the seller listing pages to the API; I reviewed and tested my part.
