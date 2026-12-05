@@ -35,9 +35,12 @@ Most of the Phase 5 back-end code (Express server, MongoDB models, API routes, t
 - **Files affected:** `server/src/models/Listing.js`, `server/src/controllers/sellerListingController.js`, `server/src/routes/sellerListings.routes.js`, `server/tests/sellerListings.test.js`, `src/pages/m3-listings/CreateListing.jsx`, `src/pages/m3-listings/EditListing.jsx`, `src/pages/m3-listings/MyListings.jsx`, `README.md` (M3 API section)
 
 ### Deemah Alzuabi (M4)
-- **AI tool / model:** Claude (Anthropic, Claude Opus 5.5), from the team's shared conversation
-- **Purpose:** Generating the Request model, the purchase / donation request API and the accept / reject API (stock update, eligibility rules), their tests and README section, and connecting the request pages to the API; I reviewed and tested my part.
-- **Files affected:** `server/src/models/Request.js`, `server/src/controllers/requestController.js`, `server/src/routes/requests.routes.js`, `server/src/routes/sellerRequests.routes.js`, `server/tests/requests.test.js`, `src/pages/m4-requests/RequestForm.jsx`, `src/pages/m4-requests/SellerRequestDetails.jsx`, `README.md` (M4 API section)
+
+- **AI tools / models:** Claude (Anthropic, Claude Opus 5.5), from the team's shared conversation, and ChatGPT (OpenAI, GPT-6.2).
+- **Purpose:** Generating the Request model, the purchase / donation request API and the accept / reject API (stock updates, eligibility rules), their tests and README section, and connecting the request pages to the API. ChatGPT was used to understand Phase 5 requirements, execute implementation scripts on macOS, troubleshoot PowerShell and Git issues, and review submission requirements.
+- **Files affected:** `server/src/models/Request.js`, `server/src/controllers/requestController.js`, `server/src/routes/requests.routes.js`, `server/src/routes/sellerRequests.routes.js`, `server/tests/requests.test.js`, `src/pages/m4-requests/RequestForm.jsx`, `src/pages/m4-requests/SellerRequestDetails.jsx`, `README.md` (M4 API section), `AI_USAGE.md`.
+- **Review and verification:** I reviewed the generated code, installed PowerShell, resolved file path and untracked file issues, and completed the implementation steps for my assigned module.
+- **AI evidence:** C01 (shared Claude conversation) and C02 (`C02.txt` – ChatGPT conversation).
 
 ### Deemah Alrashed (M5)
 - **AI tool / model:** Claude (Anthropic, Claude Opus 5.5), from the team's shared conversation
